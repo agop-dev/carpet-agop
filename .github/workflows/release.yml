@@ -130,6 +130,19 @@ jobs:
 
           使用 `/carpet stationaryWither true` 开启。
           EOF
+          elif [[ "$VERSION" == 1.8.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 冻结监守者行为
+
+          新增 `wardenNoAI`，默认关闭，仅在独立服务端生效。
+
+          - 监守者不再主动移动、感知振动、索敌或攻击，也不会施加黑暗效果或钻地消失。
+          - 监守者仍会受到伤害、重力和外力影响。关闭规则后恢复原有的行为设置。
+          - 可单独开启，也可与 `pseudoPeacefulOptimization` 同时使用。
+
+          使用 `/carpet wardenNoAI true` 开启。
+          EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
             --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md

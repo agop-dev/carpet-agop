@@ -43,7 +43,8 @@ public class CarpetAgopExtension implements CarpetExtension {
         Map<String, String> result = new HashMap<>(translations);
         readLanguage("zh_cn").forEach((key, text) -> {
             if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")
-                    || key.startsWith("carpet.rule.stationaryWither.")) {
+                    || key.startsWith("carpet.rule.stationaryWither.")
+                    || key.startsWith("carpet.rule.wardenNoAI.")) {
                 result.putIfAbsent(key, text);
             }
         });

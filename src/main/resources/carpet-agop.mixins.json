@@ -15,7 +15,9 @@
   "server": [
     "WitherEntityMixin",
     "WitherFlightControlMixin",
-    "WitherSkullEntityMixin"
+    "WitherSkullEntityMixin",
+    "WardenEntityMixin",
+    "WardenVibrationMixin"
   ],
   "injectors": {
     "defaultRequire": 1

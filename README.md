@@ -1,4 +1,4 @@
-# Carpet AGOP 1.7.0
+# Carpet AGOP 1.8.0
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -90,6 +90,20 @@
 /carpet stationaryWither true
 ```
 
+### `wardenNoAI`
+
+开启后，监守者不再主动移动、感知振动或锁定目标，也不会进行近战攻击、发动音波攻击、施加黑暗效果或钻地消失。默认关闭。
+
+监守者仍会受到伤害、重力和外力影响。规则不会改写监守者的 `NoAI` 标记。关闭规则后，原本能自主活动的监守者恢复活动，原本禁用了自主行为的监守者保持原状。
+
+区块完全卸载时，监守者会随区块保存，暂时不计入刷怪上限。重新加载后，符合条件的监守者会再次计入上限。
+
+仅在独立服务端生效，客户端无需安装。可单独开启，也可与 `pseudoPeacefulOptimization` 同时使用。
+
+```mcfunction
+/carpet wardenNoAI true
+```
+
 ## 查看规则
 
 `/carpet` 输出底部的分类列表里有 `[AGOP]`，点击它或执行 `/carpet list agop` 可以列出本扩展的全部规则。
@@ -102,4 +116,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.7.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.8.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。

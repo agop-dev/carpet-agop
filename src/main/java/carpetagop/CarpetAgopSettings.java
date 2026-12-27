@@ -32,4 +32,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
     public static boolean stationaryWither = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean wardenNoAI = false;
 }

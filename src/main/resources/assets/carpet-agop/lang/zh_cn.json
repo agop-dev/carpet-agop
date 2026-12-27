@@ -31,5 +31,8 @@
   "carpet.rule.stationaryWither.name": "相对温柔的凋零",
   "carpet.rule.stationaryWither.desc": "凋零出生时的爆炸不破坏方块，凋零不会主动飞行，受伤后仍按原版规则破坏方块",
   "carpet.rule.stationaryWither.extra.0": "禁止发射蓝头，黑头爆炸不破坏方块，保留直接命中和爆炸对实体的伤害",
-  "carpet.rule.stationaryWither.extra.1": "凋零受伤破坏方块仍受 mobGriefing 和方块免疫规则限制"
+  "carpet.rule.stationaryWither.extra.1": "凋零受伤破坏方块仍受 mobGriefing 和方块免疫规则限制",
+  "carpet.rule.wardenNoAI.name": "冻结监守者行为",
+  "carpet.rule.wardenNoAI.desc": "监守者不再主动移动、感知振动、索敌、攻击或钻地消失",
+  "carpet.rule.wardenNoAI.extra.0": "仍会受到伤害、重力和外力影响，关闭后恢复原有的行为设置"
 }
