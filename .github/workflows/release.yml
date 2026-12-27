@@ -1,0 +1,112 @@
+name: Publish Carpet AGOP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - gradle.properties
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carpet-agop-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      minecraft: ${{ steps.verify.outputs.minecraft }}
+      jar: ${{ steps.verify.outputs.jar }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build with Gradle Wrapper
+        run: bash ./gradlew --no-daemon clean build
+      - name: Verify remapped Fabric JAR
+        id: verify
+        shell: python
+        run: |
+          import json, os, re, zipfile
+          from pathlib import Path
+
+          props = dict(re.findall(r'(?m)^([a-z_]+)\s*=\s*(\S+)', Path('gradle.properties').read_text()))
+          version, mc = props['mod_version'], props['minecraft_version']
+          if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version) or not re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,2}', mc):
+              raise SystemExit('Expected a stable version and a Minecraft version')
+          jar = Path('build/libs') / f'carpet-agop-{version}+mc{mc}.jar'
+          with zipfile.ZipFile(jar) as z:
+              meta = json.loads(z.read('fabric.mod.json'))
+              if meta['id'] != 'carpet-agop' or meta['version'] != f'{version}+mc{mc}' or meta['depends']['minecraft'] != mc:
+                  raise SystemExit('Fabric metadata mismatch')
+              if z.testzip() or 'carpetagop/CarpetAgop.class' not in z.namelist():
+                  raise SystemExit('Invalid mod JAR')
+              for entry in meta['mixins']:
+                  z.getinfo(entry if isinstance(entry, str) else entry['config'])
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'version={version}\nminecraft={mc}\njar={jar.name}', file=output)
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: fabric-mod
+          path: build/libs/${{ steps.verify.outputs.jar }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: fabric-mod
+          path: dist
+      - name: Create release and attach the installable JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+          MC: ${{ needs.build.outputs.minecraft }}
+          JAR: ${{ needs.build.outputs.jar }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          test -s "dist/$JAR"
+          if gh release view "$tag" --json url --jq .url; then
+            echo "Release $tag already exists. Skipping."
+            exit 0
+          fi
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag")
+          if jq -e --arg ref "refs/tags/$tag" 'any(.[]; .ref == $ref)' <<< "$refs" >/dev/null; then
+            test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA" || {
+              echo "::error::Existing tag points to another commit"
+              exit 1
+            }
+          fi
+          echo "适用于 Minecraft $MC · Fabric · Java 21。请安装 Fabric Carpet，并下载下方的 $JAR。" > notes.md
+          if [[ "$VERSION" == 1.6.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 伪和平优化
+
+          新增 `pseudoPeacefulOptimization`，默认关闭。减少弱加载区块内大量同格监守者或凋零的刷怪统计与实体追踪开销，保留真实实体和实际怪物计数。
+
+          使用 `/carpet pseudoPeacefulOptimization true` 开启。优化需要 Lithium `0.15.4+mc1.21.1`，请勿与独立版 StackCap 同时安装。
+          EOF
+          fi
+          gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
+            --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md
