@@ -14,8 +14,10 @@
     ]
   },
   "mixins": [
-    "carpet-agop.mixins.json"
+    "carpet-agop.mixins.json",
+    { "config": "carpet-agop.stackcap.mixins.json", "environment": "server" }
   ],
+  "breaks": { "stackcap": "*" },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "1.21.1",

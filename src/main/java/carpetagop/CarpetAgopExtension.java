@@ -12,6 +12,7 @@ import java.io.Reader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -35,6 +36,20 @@ public class CarpetAgopExtension implements CarpetExtension {
     @Override
     public Map<String, String> canHasTranslations(String lang) {
         String languageCode = lang.toLowerCase(Locale.ROOT);
+        Map<String, String> translations = readLanguage(languageCode);
+        if ("zh_cn".equals(languageCode)) return translations;
+
+        // Carpet requires a description at registration, even before language selection.
+        Map<String, String> result = new HashMap<>(translations);
+        readLanguage("zh_cn").forEach((key, text) -> {
+            if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")) {
+                result.putIfAbsent(key, text);
+            }
+        });
+        return result;
+    }
+
+    private static Map<String, String> readLanguage(String languageCode) {
         String path = "/assets/carpet-agop/lang/" + languageCode + ".json";
 
         try (InputStream stream = CarpetAgopExtension.class.getResourceAsStream(path)) {

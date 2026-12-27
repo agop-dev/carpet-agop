@@ -1,0 +1,20 @@
+{
+  "required": true,
+  "package": "dev.stackcap.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "SpawnMixin",
+    "BiomeAccess",
+    "WatchMixin",
+    "PositionMixin",
+    "PersistenceMixin",
+    "ListMixin",
+    "LocalAccess",
+    "CountAccess",
+    "TrackerView",
+    "TrackingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

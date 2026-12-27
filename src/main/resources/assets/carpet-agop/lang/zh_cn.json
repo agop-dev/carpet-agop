@@ -23,5 +23,9 @@
   "carpet.rule.pigsDontDrown.name": "猪不会溺水",
   "carpet.rule.pigsDontDrown.desc": "猪不会受到溺水伤害",
   "carpet.rule.pigsDontDrown.extra.0": "猪可以一直待在水下，不需要浮出水面换气",
-  "carpet.rule.pigsDontDrown.extra.1": "只影响普通的猪，猪灵和僵尸猪灵不受影响"
+  "carpet.rule.pigsDontDrown.extra.1": "只影响普通的猪，猪灵和僵尸猪灵不受影响",
+  "carpet.rule.pseudoPeacefulOptimization.name": "伪和平优化",
+  "carpet.rule.pseudoPeacefulOptimization.desc": "优化弱加载区块内大量监守者和凋零的刷怪上限统计与实体追踪性能",
+  "carpet.rule.pseudoPeacefulOptimization.extra.0": "保留所有真实实体及其完整数据，不改变原版刷怪上限",
+  "carpet.rule.pseudoPeacefulOptimization.extra.1": "当实体进入正常模拟状态时，自动恢复原版处理逻辑"
 }

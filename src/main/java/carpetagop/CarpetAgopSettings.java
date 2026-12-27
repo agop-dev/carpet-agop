@@ -25,4 +25,6 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
     public static boolean pigsDontDrown = false;
+    @Rule(categories = {AGOP, "optimization"})
+    public static boolean pseudoPeacefulOptimization = false;
 }
