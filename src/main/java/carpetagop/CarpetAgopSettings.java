@@ -1,0 +1,28 @@
+package carpetagop;
+
+import carpet.api.settings.Rule;
+
+import static carpet.api.settings.RuleCategory.FEATURE;
+import static carpet.api.settings.RuleCategory.SURVIVAL;
+
+public class CarpetAgopSettings {
+    public static final String AGOP = "agop";
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean zombieToDrownedLosesArmor = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean piglinSpawnsWithoutArmor = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean zombifiedPiglinSpawnsWithoutArmor = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean zombieReinforcementSpawnsWithoutArmor = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean stackableTridents = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean pigsDontDrown = false;
+}

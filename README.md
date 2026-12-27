@@ -1,0 +1,80 @@
+# Carpet AGOP
+
+适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
+
+## 规则
+
+### `zombieToDrownedLosesArmor`
+
+开启后，僵尸转化为溺尸时会失去头盔、胸甲、护腿和靴子。被移除的护甲直接消失，不会掉落为物品；主手和副手物品保持原版行为。
+
+```mcfunction
+/carpet zombieToDrownedLosesArmor true
+```
+
+永久保存到当前世界：
+
+```mcfunction
+/carpet setDefault zombieToDrownedLosesArmor true
+```
+
+### `piglinSpawnsWithoutArmor`
+
+开启后，猪灵生成时不再随机穿戴金头盔、金胸甲、金护腿和金靴子。金剑和弩保持原版行为；猪灵蛮兵和僵尸猪灵不受影响。猪灵之后仍然可以捡起并穿上护甲。
+
+```mcfunction
+/carpet piglinSpawnsWithoutArmor true
+```
+
+### `zombifiedPiglinSpawnsWithoutArmor`
+
+开启后，僵尸猪灵生成时不穿戴任何护甲，金剑保持原版行为。
+
+原版 1.21.1 的僵尸猪灵生成时本来就只带金剑，唯一例外是 10 月 31 日有 25% 概率戴南瓜头或南瓜灯，所以这条规则在原版里实际只会去掉万圣节南瓜头。猪灵僵尸化时继承的护甲、僵尸猪灵之后捡到的护甲都不受影响。
+
+```mcfunction
+/carpet zombifiedPiglinSpawnsWithoutArmor true
+```
+
+### `zombieReinforcementSpawnsWithoutArmor`
+
+开启后，僵尸增援生成的僵尸不穿戴任何护甲，包括万圣节南瓜头。随机的铁剑或铁锹保持原版行为，增援僵尸之后仍然可以捡起护甲穿上。尸壳和溺尸召来的增援同样是普通僵尸，同样生效。
+
+```mcfunction
+/carpet zombieReinforcementSpawnsWithoutArmor true
+```
+
+### `stackableTridents`
+
+开启后，耐久全满的三叉戟可以堆叠到 64 个。只有附魔、名称等数据完全相同的三叉戟才会叠在一起；受损的三叉戟保持不可堆叠。
+
+手持一叠三叉戟时，投掷只扔出一把；近战或激流只消耗其中一把的耐久，受损的那把会单独放回背包（背包满则掉落）。附魔台只能附魔单个三叉戟，铁砧给整叠附魔与原版堆叠物品一样会显示“过于昂贵”。
+
+服务端安装即可生效；客户端没装本模组时，堆叠操作可能出现短暂的显示回弹，以服务端为准。
+
+```mcfunction
+/carpet stackableTridents true
+```
+
+### `pigsDontDrown`
+
+开启后，猪不会受到溺水伤害，可以一直待在水下，不需要浮出水面换气。只影响普通的猪，猪灵和僵尸猪灵不受影响。
+
+```mcfunction
+/carpet pigsDontDrown true
+```
+
+## 查看规则
+
+`/carpet` 输出底部的分类列表里有 `[AGOP]`，点击它或执行 `/carpet list agop` 可以列出本扩展的全部规则。
+
+## 构建
+
+需要 JDK 21：
+
+```powershell
+$env:JAVA_HOME="$env:USERPROFILE\.jdks\azul-21.0.12.1"
+.\gradlew.bat build
+```
+
+构建产物位于 `build/libs/carpet-agop-1.5.0+mc1.21.1.jar`。
