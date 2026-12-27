@@ -1,4 +1,4 @@
-# Carpet AGOP 1.6.0
+# Carpet AGOP 1.6.1
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -72,7 +72,7 @@
 
 装置所在区块完全卸载后，怪物不再计入上限。重新加载时，可能会在恢复计数前短暂刷怪。
 
-仅在独立服务端生效，客户端无需安装。优化需要 Lithium `0.15.4+mc1.21.1`，可选配 C2ME `0.4.0-alpha.0.29+1.21.1`。无法识别实体迭代器时会沿用原有遍历方式。请勿与独立版 StackCap 同时安装。
+仅在独立服务端生效，客户端无需安装。优化需要 Lithium `0.15.4+mc1.21.1`，可选配 C2ME `0.4.0-alpha.0.29+1.21.1`。开启规则后，若 Lithium 缺失、版本不匹配或无法识别实体迭代器，服务端会沿用原有遍历方式，并在日志中提示一次原因。请勿与独立版 StackCap 同时安装。
 
 ```mcfunction
 /carpet pseudoPeacefulOptimization true
@@ -90,4 +90,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.6.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.6.1+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。

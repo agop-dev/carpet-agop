@@ -3,6 +3,7 @@ package carpetagop;
 import carpet.api.settings.Rule;
 
 import static carpet.api.settings.RuleCategory.FEATURE;
+import static carpet.api.settings.RuleCategory.OPTIMIZATION;
 import static carpet.api.settings.RuleCategory.SURVIVAL;
 
 public class CarpetAgopSettings {
@@ -25,6 +26,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
     public static boolean pigsDontDrown = false;
-    @Rule(categories = {AGOP, "optimization"})
+
+    @Rule(categories = {AGOP, OPTIMIZATION})
     public static boolean pseudoPeacefulOptimization = false;
 }

@@ -8,6 +8,9 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.SpawnDensityCapper;
 import net.minecraft.world.SpawnHelper;
+import net.minecraft.world.entity.SectionedEntityCache;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.*;
@@ -20,18 +23,37 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 public final class Run implements Iterator<Entity>, Consumer<WorldChunk> {
     public static final ThreadLocal<Run> ACTIVE = new ThreadLocal<>();
     public static final boolean TRACE = Boolean.getBoolean("stackcap.trace");
-    private static final boolean ENABLED = !Boolean.getBoolean("stackcap.disable") &&
-        FabricLoader.getInstance().getModContainer("lithium")
-            .map(m -> m.getMetadata().getVersion().getFriendlyString().equals("0.15.4+mc1.21.1"))
-            .orElse(false);
-    private static final boolean C2ME = FabricLoader.getInstance().getModContainer("c2me")
-        .map(m -> m.getMetadata().getVersion().getFriendlyString().equals("0.4.0-alpha.0.29+1.21.1"))
-        .orElse(false);
+    private static final Logger LOGGER = LoggerFactory.getLogger("carpet-agop/StackCap");
+    private static final String REQUIRED_LITHIUM = "0.15.4+mc1.21.1";
+    private static final String LITHIUM_VERSION = version("lithium");
+    private static final String C2ME_VERSION = version("c2me");
+    private static final boolean DISABLED = Boolean.getBoolean("stackcap.disable");
+    private static final boolean ENABLED = !DISABLED && REQUIRED_LITHIUM.equals(LITHIUM_VERSION);
+    private static final boolean C2ME = "0.4.0-alpha.0.29+1.21.1".equals(C2ME_VERSION);
+    private static final String SECTION_ITERATOR_PREFIX = SectionedEntityCache.class.getName() + "$Anonymous$";
+    private static boolean warned;
+
+    private static String version(String id) {
+        return FabricLoader.getInstance().getModContainer(id)
+                .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
+                .orElse("not installed");
+    }
+
     // Both hooks run on the server thread. Discard proofs from earlier activations.
     private static boolean active;
     public static long generation;
     public static boolean enabled() {
-        boolean requested = ENABLED && carpetagop.CarpetAgopSettings.pseudoPeacefulOptimization;
+        boolean configured = carpetagop.CarpetAgopSettings.pseudoPeacefulOptimization;
+        if (configured && !ENABLED && !warned) {
+            warned = true;
+            if (DISABLED) {
+                LOGGER.warn("pseudoPeacefulOptimization disabled by -Dstackcap.disable=true");
+            } else {
+                LOGGER.warn("pseudoPeacefulOptimization inactive: requires Lithium {}, found {}",
+                        REQUIRED_LITHIUM, LITHIUM_VERSION);
+            }
+        }
+        boolean requested = ENABLED && configured;
         if (active != requested) {
             active = requested;
             generation++;
@@ -43,9 +65,16 @@ public final class Run implements Iterator<Entity>, Consumer<WorldChunk> {
     public static boolean supported(Iterator<?> it) {
         String name=it.getClass().getName();
         if(TRACE && !logged) { logged=true; System.out.println("StackCap iterator="+name+" enabled="+ENABLED+" c2me="+C2ME); }
-        return ENABLED && ((name.startsWith("net.minecraft.class_5573$Anonymous$")
-            && it instanceof com.google.common.collect.AbstractIterator<?>)
-            || (C2ME && name.equals("com.ishland.c2me.base.common.util.FilteringIterable$FilteringIterator")));
+        // Only these tested iterators preserve the section and filtering semantics we need.
+        boolean recognized = (name.startsWith(SECTION_ITERATOR_PREFIX)
+                && it instanceof com.google.common.collect.AbstractIterator<?>)
+                || (C2ME && name.equals("com.ishland.c2me.base.common.util.FilteringIterable$FilteringIterator"));
+        if (!recognized && !warned) {
+            warned = true;
+            LOGGER.warn("pseudoPeacefulOptimization: unsupported iterator {} (Lithium {}, C2ME {}), "
+                    + "using normal traversal for this iterator", name, LITHIUM_VERSION, C2ME_VERSION);
+        }
+        return ENABLED && recognized;
     }
     private final Iterator<Entity> delegate;
     private final SpawnDensityCapper local;

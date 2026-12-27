@@ -20,6 +20,9 @@ abstract class TrackingMixin implements PassAccess {
 
     @Inject(method={"loadEntity","unloadEntity"},at=@At("HEAD"),require=2)
     private void stackcap$reset(CallbackInfo ci) {
+        // Membership changes invalidate the cached order, not the current spawn pass.
+        // The next traversal consumes pending once and rebuilds from the live table,
+        // checking the pass, dirty flag and tracked section for each candidate.
         if(stackcap$plan!=null){
             stackcap$plan.cancel();
             stackcap$plan=null;

@@ -107,6 +107,16 @@ jobs:
 
           使用 `/carpet pseudoPeacefulOptimization true` 开启。优化需要 Lithium `0.15.4+mc1.21.1`，请勿与独立版 StackCap 同时安装。
           EOF
+          elif [[ "$VERSION" == 1.6.1 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 伪和平优化维护更新
+
+          - 开启规则后，若 Lithium 缺失、版本不匹配或无法识别实体迭代器，服务端会回退到常规遍历，并在日志中提示一次原因。
+          - 使用 Carpet 提供的优化分类常量，规则名称、默认值和实体追踪逻辑保持不变。
+
+          使用 `/carpet pseudoPeacefulOptimization true` 开启。优化需要 Lithium `0.15.4+mc1.21.1`，请勿同时安装独立版 StackCap。
+          EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
             --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md
