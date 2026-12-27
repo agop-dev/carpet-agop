@@ -27,5 +27,9 @@
   "carpet.rule.pseudoPeacefulOptimization.name": "伪和平优化",
   "carpet.rule.pseudoPeacefulOptimization.desc": "优化弱加载区块内大量监守者和凋零的刷怪上限统计与实体追踪性能",
   "carpet.rule.pseudoPeacefulOptimization.extra.0": "保留所有真实实体及其完整数据，不改变原版刷怪上限",
-  "carpet.rule.pseudoPeacefulOptimization.extra.1": "当实体进入正常模拟状态时，自动恢复原版处理逻辑"
+  "carpet.rule.pseudoPeacefulOptimization.extra.1": "当实体进入正常模拟状态时，自动恢复原版处理逻辑",
+  "carpet.rule.stationaryWither.name": "相对温柔的凋零",
+  "carpet.rule.stationaryWither.desc": "凋零出生时的爆炸不破坏方块，凋零不会主动飞行，受伤后仍按原版规则破坏方块",
+  "carpet.rule.stationaryWither.extra.0": "禁止发射蓝头，黑头爆炸不破坏方块，保留直接命中和爆炸对实体的伤害",
+  "carpet.rule.stationaryWither.extra.1": "凋零受伤破坏方块仍受 mobGriefing 和方块免疫规则限制"
 }

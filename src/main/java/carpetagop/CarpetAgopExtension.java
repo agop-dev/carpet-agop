@@ -42,7 +42,8 @@ public class CarpetAgopExtension implements CarpetExtension {
         // Carpet requires a description at registration, even before language selection.
         Map<String, String> result = new HashMap<>(translations);
         readLanguage("zh_cn").forEach((key, text) -> {
-            if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")) {
+            if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")
+                    || key.startsWith("carpet.rule.stationaryWither.")) {
                 result.putIfAbsent(key, text);
             }
         });

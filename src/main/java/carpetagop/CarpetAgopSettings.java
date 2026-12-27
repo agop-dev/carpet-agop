@@ -29,4 +29,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, OPTIMIZATION})
     public static boolean pseudoPeacefulOptimization = false;
+
+    @Rule(categories = {AGOP, FEATURE, SURVIVAL})
+    public static boolean stationaryWither = false;
 }

@@ -1,4 +1,4 @@
-# Carpet AGOP 1.6.1
+# Carpet AGOP 1.7.0
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -78,6 +78,18 @@
 /carpet pseudoPeacefulOptimization true
 ```
 
+### `stationaryWither`
+
+开启后，凋零不再主动游荡、升空或追赶目标，仍会受到重力和外力影响。凋零出生时的爆炸不会破坏方块，伤害和击退效果保持原版行为。默认关闭。
+
+凋零仍会锁定目标并发射黑色凋零之首。黑头直接命中和爆炸时仍会对实体造成伤害，爆炸不会破坏方块。三个头都不会发射蓝色凋零之首，也不会用黑头替代蓝头。
+
+凋零受伤后仍会按原版规则破坏周围的方块，受 `mobGriefing` 限制。仅在独立服务端生效，客户端无需安装。
+
+```mcfunction
+/carpet stationaryWither true
+```
+
 ## 查看规则
 
 `/carpet` 输出底部的分类列表里有 `[AGOP]`，点击它或执行 `/carpet list agop` 可以列出本扩展的全部规则。
@@ -90,4 +102,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.6.1+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.7.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。

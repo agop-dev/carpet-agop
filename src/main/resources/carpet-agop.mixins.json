@@ -12,7 +12,11 @@
     "ZombieEntityMixin"
   ],
   "client": [],
-  "server": [],
+  "server": [
+    "WitherEntityMixin",
+    "WitherFlightControlMixin",
+    "WitherSkullEntityMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
