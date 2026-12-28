@@ -13,9 +13,15 @@ import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.*;
 
-final class SwordRoom {
+public final class SwordRoom {
+    public static void item(ServerWorld world,Entity e) {
+        if(world==ow && e instanceof ItemEntity item && ROOM.contains(e.getPos())) items+=item.getStack().getCount();
+    }
+    public static void experience(ServerWorld world,Vec3d pos,int amount) {
+        if(world==ow && ROOM.contains(pos)) xp+=amount;
+    }
     static final String NAME="AgopBlade";
-    static final Box ROOM=new Box(251,76,251,264,88,264);
+    static final Box ROOM=new Box(251,76,251,264,88,269);
     static final Set<UUID> sent=new HashSet<>(), seen=new HashSet<>(), dead=new HashSet<>();
     static ServerWorld ow,nether;
     static EntityPlayerMPFake player;
@@ -42,15 +48,20 @@ final class SwordRoom {
             // Independent input avoids confounding pickup rate with combat load.
             gate(nether,32,32);
             gate(ow,256,256);
-            for(int x=254;x<260;x++)for(int z=258;z<262;z++)
+            for(int x=254;x<260;x++)for(int z=258;z<267;z++)
                 ow.setBlockState(new BlockPos(x,79,z),Blocks.STONE.getDefaultState(),18);
             for(int x=256;x<=257;x++)ow.setBlockState(new BlockPos(x,80,257),
                 Blocks.OAK_TRAPDOOR.getDefaultState(),18);
+            for(int x=255;x<=258;x++)for(int z=260;z<=262;z++)for(int y=80;y<=83;y++){
+                if(z==261 && (x==256||x==257) && y<83)continue;
+                var state=z==262 && y==80 && (x==256||x==257)?Blocks.OAK_TRAPDOOR.getDefaultState():Blocks.GLASS.getDefaultState();
+                ow.setBlockState(new BlockPos(x,y,z),state,18);
+            }
             ow.setTimeOfDay(18000);
             ow.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false,s);
             ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false,s);
             CarpetSettings.allowSpawningOfflinePlayers=true;
-            if(!EntityPlayerMPFake.createFake(NAME,s,new Vec3d(257,80,259),180,27,World.OVERWORLD,GameMode.SURVIVAL,false))
+            if(!EntityPlayerMPFake.createFake(NAME,s,new Vec3d(257,80,264),180,27,World.OVERWORLD,GameMode.SURVIVAL,false))
                 throw new AssertionError("cannot create player");
         }
         if(player!=null)return true;
@@ -81,7 +92,11 @@ final class SwordRoom {
         if(t==0)player.getMainHandStack().setDamage(0);
         var mobs=ow.getEntitiesByClass(MobEntity.class,ROOM,m->sent.contains(m.getUuid()));
         for(var m:mobs) {
-            seen.add(m.getUuid());
+            // Simulate the short transfer from the linked gate to the killing chamber.
+            if(seen.add(m.getUuid())) {
+                m.refreshPositionAndAngles(257,80,261.5,0,0);
+                m.setVelocity(Vec3d.ZERO);
+            }
             if(!m.isAlive())dead.add(m.getUuid());
         }
         if(t%14!=0)return;
@@ -108,10 +123,10 @@ final class SwordRoom {
         var loot=ow.getEntitiesByClass(ItemEntity.class,ROOM,e->true);
         var orbs=ow.getEntitiesByClass(ExperienceOrbEntity.class,ROOM,e->true);
         int n=loot.stream().mapToInt(e->e.getStack().getCount()).sum();
-        System.out.println("ROOM "+group+" "+wave+" "+sent.size()+" "+seen.size()+" "+dead.size()+" "+swings+" "+hits+" "+sweeps+" "+secondary+" "+kills+" "+n+" "+orbs.size());
-        if(seen.size()!=36||hits==0||sweeps==0||kills==0||orbs.isEmpty())throw new AssertionError("invalid combat sample");
+        System.out.println("ROOM "+group+" "+wave+" "+sent.size()+" "+seen.size()+" "+dead.size()+" "+swings+" "+hits+" "+sweeps+" "+secondary+" "+kills+" "+items+" "+xp+" "+n+" "+orbs.size());
+        if(seen.size()!=36||hits==0||sweeps==0||kills==0||xp==0||items==0)throw new AssertionError("invalid combat sample");
         for(var e:ow.getOtherEntities(player,ROOM))if(sent.contains(e.getUuid())||e instanceof ItemEntity||e instanceof ExperienceOrbEntity)e.discard();
         sent.clear();seen.clear();dead.clear();
-        swings=hits=sweeps=secondary=kills=0;
+        swings=hits=sweeps=secondary=kills=items=xp=0;
     }
 }
