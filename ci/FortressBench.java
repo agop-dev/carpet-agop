@@ -155,14 +155,14 @@ public final class FortressBench {
         units.clear();boats.clear();pickups.clear();mobs.clear();
     }
     public static void before(MinecraftServer s) {
-        if(tick==-160)init(s);
+        if(tick==-160){if(!SwordRoom.ready(s))return;init(s);}
         if(tick>0)observe(tick%PERIOD);
         if(tick>=0 && tick%PERIOD==100) {
             int[] early=snapshot();
             hits100B+=early[0]; hits100S+=early[6];
         }
         if(tick>=0 && tick%PERIOD==0) {
-            if(tick>0)finish();
+            if(tick>0){SwordRoom.finish(group,(tick/PERIOD-1)%WAVES);finish();}
             if(tick>0 && tick%times.length==0) {
                 long[] sorted=times.clone();Arrays.sort(sorted);
                 System.out.println("RESULT "+group+" "+blazeNoAI+" "+Arrays.stream(times).sum()/960e6+" "+sorted[479]/1e6+" "+sorted[911]/1e6+" "+Arrays.toString(counts));
@@ -174,8 +174,10 @@ public final class FortressBench {
             setup(tick/PERIOD%WAVES);
         }
         start=System.nanoTime();
+        if(tick>=0)SwordRoom.tick(tick%PERIOD);
     }
     public static void after() {
+        if(start==0)return;
         if(tick>=0)times[tick%times.length]=System.nanoTime()-start;
         tick++;
     }
