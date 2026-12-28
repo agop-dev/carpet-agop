@@ -21,6 +21,7 @@
     "BarterBrainAccess",
     "PiglinBarterAccess",
     "PiglinPlatformMixin",
+    "FortressMobAiMixin",
     "GuardianAiMixin",
     "GuardianEntityMixin",
     "GuardianWaterMixin"

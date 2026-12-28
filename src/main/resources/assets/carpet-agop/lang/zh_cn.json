@@ -54,5 +54,13 @@
   "carpet.rule.itemEntityPhysicsOptimization.name": "掉落物物理优化",
   "carpet.rule.itemEntityPhysicsOptimization.desc": "复用同一游戏刻内的水流向量和方块碰撞形状",
   "carpet.rule.itemEntityPhysicsOptimization.extra.0": "每个掉落物独立计算运动，保留物品数据和消失时间",
-  "carpet.rule.itemEntityPhysicsOptimization.extra.1": "仅在安装 Lithium 0.15.4+mc1.21.1 的独立服务端生效"
+  "carpet.rule.itemEntityPhysicsOptimization.extra.1": "仅在安装 Lithium 0.15.4+mc1.21.1 的独立服务端生效",
+  "carpet.rule.witherSkeletonNoAI.name": "凋零骷髅智能暂停",
+  "carpet.rule.witherSkeletonNoAI.desc": "暂停下界和主世界所有凋零骷髅的搜索目标、寻路、游荡和攻击",
+  "carpet.rule.witherSkeletonNoAI.extra.0": "保留碰撞、乘骑、传送门和自然消失，关闭后恢复自主行为",
+  "carpet.rule.witherSkeletonNoAI.extra.1": "依靠猪灵或铁傀儡引诱凋零骷髅的装置可能停工",
+  "carpet.rule.blazeNoAI.name": "烈焰人智能暂停",
+  "carpet.rule.blazeNoAI.desc": "暂停下界和主世界所有烈焰人的搜索目标、寻路、主动上浮、近战和发射火球",
+  "carpet.rule.blazeNoAI.extra.0": "保留碰撞、乘骑、传送门和自然消失，关闭后恢复自主行为",
+  "carpet.rule.blazeNoAI.extra.1": "烈焰人仍会缓慢下落，已经发射的火球不会消失"
 }
