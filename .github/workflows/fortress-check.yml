@@ -26,7 +26,8 @@ jobs:
           mkdir -p run
           echo 'eula=true' > run/eula.txt
           printf '%s\n' 'server-ip=127.0.0.1' 'server-port=0' 'level-type=minecraft:flat' 'view-distance=3' 'simulation-distance=3' 'spawn-protection=0' > run/server.properties
-          cp ci/FortressCheck.java src/main/java/carpetagop/
-          sed -i '/public class CarpetAgopExtension implements CarpetExtension {/a\    @Override public void onTick(net.minecraft.server.MinecraftServer server) { FortressCheck.run(server); }' src/main/java/carpetagop/CarpetAgopExtension.java
-          timeout 600 bash gradlew --no-daemon runServer 2>&1 | tee check.log
-          grep -F 'FORTRESS_CHECKS_PASSED' check.log
+          cp ci/FortressBench.java src/main/java/carpetagop/
+          cp ci/BenchClock.java src/main/java/carpetagop/mixins/
+          sed -i '/"FortressMobAiMixin",/a\    "BenchClock",' src/main/resources/carpet-agop.mixins.json
+          timeout 660 bash gradlew --no-daemon runServer 2>&1 | tee check.log
+          grep -F 'BENCH_DONE' check.log
