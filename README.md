@@ -1,4 +1,4 @@
-# Carpet AGOP 1.10.0
+# Carpet AGOP 1.11.0
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -135,6 +135,30 @@
 /carpet netherGuardianOptimization true
 ```
 
+### `hopperPickupOptimization`
+
+开启后，漏斗按吸取范围查找掉落物。范围内没有掉落物时跳过后续搜索。普通漏斗的五个槽位都无法接收某件物品时，跳过对这件物品的插入尝试。
+
+保留原有的吸取顺序、冷却时间和红石锁定机制。物品在漏斗冷却期间经过，仍可能未被吸取就流出吸取范围。
+
+仅在安装 Lithium `0.15.4+mc1.21.1` 的独立服务端生效，默认关闭。可单独开启，也可与 `itemEntityPhysicsOptimization` 同时使用。
+
+```mcfunction
+/carpet hopperPickupOptimization true
+```
+
+### `itemEntityPhysicsOptimization`
+
+开启后，同一游戏刻内经过相同区域的掉落物可以复用水流向量和方块碰撞形状，减少水道输送和物品堆积时的重复计算。周围方块发生变化时会重新计算。
+
+每个掉落物仍独立计算位置、速度和碰撞，保留物品种类、数量、名称和消失时间。规则不额外合并掉落物，不限定坐标或最低堆积数量。
+
+仅在安装 Lithium `0.15.4+mc1.21.1` 的独立服务端生效，默认关闭。可单独开启，也可与 `hopperPickupOptimization` 同时使用。
+
+```mcfunction
+/carpet itemEntityPhysicsOptimization true
+```
+
 ## 查看规则
 
 `/carpet` 输出底部的分类列表里有 `[AGOP]`，点击它或执行 `/carpet list agop` 可以列出本扩展的全部规则。
@@ -147,4 +171,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.10.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.11.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。

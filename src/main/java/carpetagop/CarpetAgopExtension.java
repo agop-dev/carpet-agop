@@ -46,7 +46,9 @@ public class CarpetAgopExtension implements CarpetExtension {
                     || key.startsWith("carpet.rule.stationaryWither.")
                     || key.startsWith("carpet.rule.wardenNoAI.")
                     || key.startsWith("carpet.rule.piglinBarteringPlatform.")
-                    || key.startsWith("carpet.rule.netherGuardianOptimization.")) {
+                    || key.startsWith("carpet.rule.netherGuardianOptimization.")
+                    || key.startsWith("carpet.rule.hopperPickupOptimization.")
+                    || key.startsWith("carpet.rule.itemEntityPhysicsOptimization.")) {
                 result.putIfAbsent(key, text);
             }
         });

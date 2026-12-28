@@ -15,6 +15,7 @@
   },
   "mixins": [
     "carpet-agop.mixins.json",
+    { "config": "carpet-agop.transport.mixins.json", "environment": "server" },
     { "config": "carpet-agop.stackcap.mixins.json", "environment": "server" }
   ],
   "breaks": { "stackcap": "*" },

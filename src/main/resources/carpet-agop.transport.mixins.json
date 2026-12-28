@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "carpetagop.transport.mixin",
+  "plugin": "carpetagop.transport.TransportPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "Phase",
+    "Bounds",
+    "Section",
+    "View",
+    "Probe",
+    "Accept",
+    "Fluid",
+    "Space",
+    "Move",
+    "Window",
+    "Change",
+    "Sweep"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

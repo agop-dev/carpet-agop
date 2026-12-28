@@ -168,6 +168,16 @@ jobs:
 
           **风险提示**：此规则影响下界所有普通守卫者，包括农场外的个体。依赖推挤、扑腾或水流的输送装置可能堵塞，挤压处死会失效。若守卫者堆积，请先停止进怪，再关闭规则。恢复挤压伤害后可能出现集中死亡。
           EOF
+          elif [[ "$VERSION" == 1.11.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 漏斗精准吸取优化与掉落物物理优化
+
+          两条规则默认关闭，可独立开启或同时使用。仅在安装 Lithium `0.15.4+mc1.21.1` 的独立服务端生效。
+
+          - `/carpet hopperPickupOptimization true` 按吸取范围查找掉落物，跳过无法插入的物品。漏斗冷却和红石锁定机制不变。
+          - `/carpet itemEntityPhysicsOptimization true` 复用水流向量和方块碰撞形状，每个掉落物仍独立运动，保留物品数据。
+          EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
             --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md

@@ -41,4 +41,10 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, OPTIMIZATION})
     public static boolean netherGuardianOptimization = false;
+
+    @Rule(categories = {AGOP, OPTIMIZATION})
+    public static boolean hopperPickupOptimization = false;
+
+    @Rule(categories = {AGOP, OPTIMIZATION})
+    public static boolean itemEntityPhysicsOptimization = false;
 }
