@@ -17,7 +17,10 @@
     "WitherFlightControlMixin",
     "WitherSkullEntityMixin",
     "WardenEntityMixin",
-    "WardenVibrationMixin"
+    "WardenVibrationMixin",
+    "BarterBrainAccess",
+    "PiglinBarterAccess",
+    "PiglinPlatformMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -34,5 +34,8 @@
   "carpet.rule.stationaryWither.extra.1": "凋零受伤破坏方块仍受 mobGriefing 和方块免疫规则限制",
   "carpet.rule.wardenNoAI.name": "冻结监守者行为",
   "carpet.rule.wardenNoAI.desc": "监守者不再主动移动、感知振动、索敌、攻击或钻地消失",
-  "carpet.rule.wardenNoAI.extra.0": "仍会受到伤害、重力和外力影响，关闭后恢复原有的行为设置"
+  "carpet.rule.wardenNoAI.extra.0": "仍会受到伤害、重力和外力影响，关闭后恢复原有的行为设置",
+  "carpet.rule.piglinBarteringPlatform.name": "猪灵交易平台",
+  "carpet.rule.piglinBarteringPlatform.desc": "成年普通猪灵周围半径 1 格内含自身达到 10 只时，只保留交易行为",
+  "carpet.rule.piglinBarteringPlatform.extra.0": "无需金锭或玩家在场。数量不足时自动恢复普通行为"
 }

@@ -44,7 +44,8 @@ public class CarpetAgopExtension implements CarpetExtension {
         readLanguage("zh_cn").forEach((key, text) -> {
             if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")
                     || key.startsWith("carpet.rule.stationaryWither.")
-                    || key.startsWith("carpet.rule.wardenNoAI.")) {
+                    || key.startsWith("carpet.rule.wardenNoAI.")
+                    || key.startsWith("carpet.rule.piglinBarteringPlatform.")) {
                 result.putIfAbsent(key, text);
             }
         });

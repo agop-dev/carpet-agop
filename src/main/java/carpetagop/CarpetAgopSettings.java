@@ -35,4 +35,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
     public static boolean wardenNoAI = false;
+
+    @Rule(categories = {AGOP, OPTIMIZATION, SURVIVAL})
+    public static boolean piglinBarteringPlatform = false;
 }
