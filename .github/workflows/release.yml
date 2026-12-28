@@ -143,6 +143,19 @@ jobs:
 
           使用 `/carpet wardenNoAI true` 开启。
           EOF
+          elif [[ "$VERSION" == 1.9.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 猪灵交易平台优化
+
+          新增 `piglinBarteringPlatform`，默认关闭，仅在独立服务端生效。
+
+          - 每只成年普通猪灵周围半径 1 格内有至少 10 只成年普通猪灵（含自身）时，即使没有金锭，也会停止游荡、寻路和攻击。数量不足时自动恢复。
+          - 保留拾取金锭和接受玩家递交金锭的行为，交易等待时间和掉落表沿用原版设置。
+          - 平台内的猪灵不再主动推挤其他实体，也不会受到实体挤压伤害。
+
+          使用 `/carpet piglinBarteringPlatform true` 开启。
+          EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
             --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md

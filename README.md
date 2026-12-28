@@ -1,4 +1,4 @@
-# Carpet AGOP 1.8.0
+# Carpet AGOP 1.9.0
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -128,4 +128,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.8.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.9.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
