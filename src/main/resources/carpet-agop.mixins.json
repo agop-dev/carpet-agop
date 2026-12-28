@@ -20,7 +20,10 @@
     "WardenVibrationMixin",
     "BarterBrainAccess",
     "PiglinBarterAccess",
-    "PiglinPlatformMixin"
+    "PiglinPlatformMixin",
+    "GuardianAiMixin",
+    "GuardianEntityMixin",
+    "GuardianWaterMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -38,4 +38,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, OPTIMIZATION, SURVIVAL})
     public static boolean piglinBarteringPlatform = false;
+
+    @Rule(categories = {AGOP, OPTIMIZATION})
+    public static boolean netherGuardianOptimization = false;
 }

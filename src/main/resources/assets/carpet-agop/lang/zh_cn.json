@@ -37,5 +37,11 @@
   "carpet.rule.wardenNoAI.extra.0": "仍会受到伤害、重力和外力影响，关闭后恢复原有的行为设置",
   "carpet.rule.piglinBarteringPlatform.name": "猪灵交易平台",
   "carpet.rule.piglinBarteringPlatform.desc": "成年普通猪灵周围半径 1 格内含自身达到 10 只时，只保留交易行为",
-  "carpet.rule.piglinBarteringPlatform.extra.0": "无需金锭或玩家在场。数量不足时自动恢复普通行为"
+  "carpet.rule.piglinBarteringPlatform.extra.0": "无需金锭或玩家在场。数量不足时自动恢复普通行为",
+  "carpet.rule.netherGuardianOptimization.name": "暴力优化双维度守卫者",
+  "carpet.rule.netherGuardianOptimization.desc": "下界普通守卫者停止索敌、攻击、寻路和离水扑腾，不受水流推动",
+  "carpet.rule.netherGuardianOptimization.extra.0": "取消尖刺反伤、主动推挤和自身受到的实体挤压伤害，保留下落和传送",
+  "carpet.rule.netherGuardianOptimization.extra.1": "不修改原有的 NoAI 标记，不影响远古守卫者和其他维度的守卫者",
+  "carpet.rule.netherGuardianOptimization.extra.2": "风险提示：影响下界所有普通守卫者，包括农场外的个体。依赖推挤、扑腾或水流的输送装置可能堵塞",
+  "carpet.rule.netherGuardianOptimization.extra.3": "挤压处死会失效，守卫者堆积可能加重卡顿。请先停止进怪再关闭规则，恢复挤压伤害后可能出现集中死亡"
 }
