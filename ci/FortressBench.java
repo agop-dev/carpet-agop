@@ -75,6 +75,12 @@ public final class FortressBench {
                 var boat=spawn(EntityType.BOAT,x,y+0.25,z);
                 if(!boat.startRiding(cart,true))throw new AssertionError("mount");
                 boats.add(boat);
+                // Reproduce occupied boats without mounting any of the measured mobs.
+                for(int seat=0;seat<2;seat++){
+                    MobEntity occupant = seat==0 ? spawn(EntityType.BLAZE,x,y+0.3,z)
+                        : spawn(EntityType.ZOMBIFIED_PIGLIN,x,y+0.3,z);
+                    if(!occupant.startRiding(boat,true))throw new AssertionError("initial seat");
+                }
                 cart.setVelocity(0,0,-sign*0.36);
                 var outer=spawn(EntityType.MINECART,x+2*sign,y+1.0625,z);
                 pickups.add(outer);
@@ -101,9 +107,10 @@ public final class FortressBench {
         }
         return a;
     }
+    static int hits100B, hits100S;
     static void finish() {
         int[] a=snapshot();
-        long mounted=boats.stream().filter(b->b.getVehicle() instanceof MinecartEntity).count();
+        long mounted=boats.stream().filter(b->b.getVehicle() instanceof MinecartEntity && b.getPassengerList().size()==2).count();
         if(mounted!=176||a[5]+a[11]!=0)throw new AssertionError("inactive "+mounted+" "+Arrays.toString(a));
         for(int i=0;i<a.length;i++)counts[i]+=a[i];
         for(int i=units.size()-1;i>=0;i--)units.get(i).discard();
@@ -111,11 +118,16 @@ public final class FortressBench {
     }
     public static void before(MinecraftServer s) {
         if(tick==-160)init(s);
+        if(tick>=0 && tick%PERIOD==100) {
+            int[] early=snapshot();
+            hits100B+=early[0]; hits100S+=early[6];
+        }
         if(tick>=0 && tick%PERIOD==0) {
             if(tick>0)finish();
             if(tick>0 && tick%times.length==0) {
                 long[] sorted=times.clone();Arrays.sort(sorted);
                 System.out.println("RESULT "+group+" "+blazeNoAI+" "+Arrays.stream(times).sum()/960e6+" "+sorted[479]/1e6+" "+sorted[911]/1e6+" "+Arrays.toString(counts));
+                System.out.println("EARLY "+group+" "+hits100B+" "+hits100S); hits100B=hits100S=0;
                 group++;Arrays.fill(counts,0);
             }
             if(group>=20){System.out.println("BENCH_DONE");s.stop(false);return;}
