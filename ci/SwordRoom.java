@@ -12,6 +12,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.math.*;
 import net.minecraft.world.*;
 import java.util.*;
+import static carpetagop.FortressBench.*;
 
 public final class SwordRoom {
     public static void item(ServerWorld world,Entity e) {
@@ -21,7 +22,8 @@ public final class SwordRoom {
         if(world==ow && ROOM.contains(pos)) xp+=amount;
     }
     static final String NAME="AgopBlade";
-    static final Box ROOM=new Box(251,76,251,264,88,269);
+    static Box ROOM;
+    static int X,Z;
     static final Set<UUID> sent=new HashSet<>(), seen=new HashSet<>(), dead=new HashSet<>();
     static ServerWorld ow,nether;
     static EntityPlayerMPFake player;
@@ -31,39 +33,40 @@ public final class SwordRoom {
     static void gate(ServerWorld world,int x,int z) {
         for(int dx=-1;dx<=2;dx++)for(int y=79;y<=83;y++){
             boolean frame=dx==-1||dx==2||y==79||y==83;
-            world.setBlockState(new BlockPos(x+dx,world==nether?y+75:y,z),
+            world.setBlockState(new BlockPos(x+dx,world==nether?y+oy+89:y,z),
                 (frame?Blocks.OBSIDIAN:Blocks.NETHER_PORTAL).getDefaultState(),18);
             for(int side:new int[]{-1,1})
-                world.setBlockState(new BlockPos(x+dx,world==nether?y+75:y,z+side),Blocks.GLASS.getDefaultState(),18);
+                world.setBlockState(new BlockPos(x+dx,world==nether?y+oy+89:y,z+side),Blocks.GLASS.getDefaultState(),18);
         }
     }
     static boolean ready(MinecraftServer s) {
         if(!started) {
             started=true;
             ow=s.getOverworld();nether=s.getWorld(World.NETHER);
-            for(int x=15;x<=17;x++) for(int z=15;z<=17;z++) {
-                ow.setChunkForced(x,z,true); ow.getChunk(x,z);
-            }
-            nether.setChunkForced(2,2,true); nether.getChunk(2,2);
-            // Independent input avoids confounding pickup rate with combat load.
-            gate(nether,32,32);
-            gate(ow,256,256);
+            X=8*(ox+57)-256; Z=8*(oz+20)-256;
+            ROOM=new Box(251,76,251,264,88,269).offset(X,0,Z);
+            for(int x=((X+256)>>4)-1;x<=((X+256)>>4)+1;x++)
+                for(int z=((Z+256)>>4)-1;z<=((Z+256)>>4)+1;z++) {
+                    ow.setChunkForced(x,z,true); ow.getChunk(x,z);
+                }
+            gate(nether,ox+57,oz+20);
+            gate(ow,X+256,Z+256);
             for(int x=254;x<260;x++)for(int z=258;z<267;z++)
-                ow.setBlockState(new BlockPos(x,79,z),Blocks.STONE.getDefaultState(),18);
-            for(int x=256;x<=257;x++)ow.setBlockState(new BlockPos(x,80,257),
+                ow.setBlockState(new BlockPos(X+x,79,Z+z),Blocks.STONE.getDefaultState(),18);
+            for(int x=256;x<=257;x++)ow.setBlockState(new BlockPos(X+x,80,Z+257),
                 Blocks.OAK_TRAPDOOR.getDefaultState(),18);
             for(int x=255;x<=258;x++)for(int z=260;z<=262;z++)for(int y=80;y<=83;y++){
                 if(z==261 && (x==256||x==257) && y<83)continue;
                 var state=z==262 && y==80 && (x==256||x==257)?Blocks.OAK_TRAPDOOR.getDefaultState():Blocks.GLASS.getDefaultState();
-                ow.setBlockState(new BlockPos(x,y,z),state,18);
+                ow.setBlockState(new BlockPos(X+x,y,Z+z),state,18);
             }
             ow.setTimeOfDay(18000);
             ow.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false,s);
             ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false,s);
             CarpetSettings.allowSpawningOfflinePlayers=true;
-            nether.setBlockState(new BlockPos(57,251,20),Blocks.GLASS.getDefaultState(),18);
-            if(!EntityPlayerMPFake.createFake("AgopIdle",s,new Vec3d(57.5,252,20.5),0,90,World.NETHER,GameMode.SURVIVAL,false))throw new AssertionError("idle spawn");
-            if(!EntityPlayerMPFake.createFake(NAME,s,new Vec3d(257,80,264),180,27,World.OVERWORLD,GameMode.SURVIVAL,false))
+            nether.setBlockState(new BlockPos(ox+57,oy+251,oz+20),Blocks.GLASS.getDefaultState(),18);
+            if(!EntityPlayerMPFake.createFake("AgopIdle",s,new Vec3d(ox+57.5,oy+252,oz+20.5),0,90,World.NETHER,GameMode.SURVIVAL,false))throw new AssertionError("idle spawn");
+            if(!EntityPlayerMPFake.createFake(NAME,s,new Vec3d(X+257,80,Z+264),180,27,World.OVERWORLD,GameMode.SURVIVAL,false))
                 throw new AssertionError("cannot create player");
         }
         if(s.getPlayerManager().getPlayer("AgopIdle")==null) {
@@ -91,7 +94,7 @@ public final class SwordRoom {
         for(var m:mobs) {
             // Simulate the short transfer from the linked gate to the killing chamber.
             if(seen.add(m.getUuid())) {
-                m.refreshPositionAndAngles(257,80,261.5,0,0);
+                m.refreshPositionAndAngles(X+257,80,Z+261.5,0,0);
                 m.setVelocity(Vec3d.ZERO);
             }
             if(!m.isAlive())dead.add(m.getUuid());
