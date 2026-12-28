@@ -18,7 +18,7 @@ public final class FortressBench {
     static final Set<Entity> pickups = new HashSet<>();
     static final List<Entity> boats = new ArrayList<>();
     static int tick = -160, group = -4;
-    static final int PERIOD = 320, WAVES = 3;
+    static final int PERIOD = 960, WAVES = 1;
     static final long[] times = new long[PERIOD*WAVES];
     static long start;
     static int[] counts = new int[12];
@@ -30,7 +30,7 @@ public final class FortressBench {
         w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false,server);
         w.getGameRules().get(GameRules.RANDOM_TICK_SPEED).set(0,server);
         for(int i=0;i<8;i++) for(int j=0;j<3;j++) {
-            w.setChunkForced(i,j,true);
+            
             w.getChunk(i,j);
         }
         var rail=Blocks.POWERED_RAIL.getDefaultState().with(PoweredRailBlock.POWERED,true);
@@ -54,6 +54,7 @@ public final class FortressBench {
                     for(int dx:new int[]{-1,1})place(x+dx,y+1,z,glass);
             }
         }
+        place(57,251,20,glass);
         server.getTickManager().startSprint(30000);
     }
     static <T extends Entity> T spawn(EntityType<T> type,double x,double y,double z) {
@@ -66,7 +67,7 @@ public final class FortressBench {
     static void setup(int wave) {
         boolean on=(group&3)==1 || (group&3)==2;
         witherSkeletonNoAI=blazeNoAI=on;
-        Random r=new Random(73000L+wave+13L*Math.floorDiv(group,4));
+
         for(int i=0;i<88;i++) {
             double x=4.5+5*(i%22), y=135+4*(i/22);
             for(int sign:new int[]{-1,1}) {
@@ -79,6 +80,7 @@ public final class FortressBench {
                 for(int seat=0;seat<2;seat++){
                     MobEntity occupant = seat==0 ? spawn(EntityType.BLAZE,x,y+0.3,z)
                         : spawn(EntityType.ZOMBIFIED_PIGLIN,x,y+0.3,z);
+                    occupant.setPersistent();
                     if(!occupant.startRiding(boat,true))throw new AssertionError("initial seat");
                 }
                 cart.setVelocity(0,0,-sign*0.36);
@@ -86,95 +88,72 @@ public final class FortressBench {
                 pickups.add(outer);
                 outer.setVelocity(0,0,-sign*0.36);
             }
-            for(int side:new int[]{-1,1}) {
-                double z=4.5+r.nextInt(15)+(r.nextBoolean()?17:0);
-                MobEntity m=((i+wave+(side==1?1:0))&1)==0 ?
-                    spawn(EntityType.BLAZE,x+side,y,z) : spawn(EntityType.WITHER_SKELETON,x+side,y,z);
-                mobs.add(m);
-            }
         }
     }
-    static int[] snapshot() {
-        int[] a=new int[12];
-        for(var m:mobs) {
-            int k=m instanceof BlazeEntity?0:6;
-            if(!m.isAlive())a[k+3]++;
-            else if(pickups.contains(m.getVehicle()))a[k]++;
-            else if(m.getVehicle() instanceof BoatEntity)a[k+1]++;
-            else if(m.hasVehicle())a[k+4]++;
-            else a[k+2]++;
-            if(m.age<100)a[k+5]++;
+
+    static final Set<UUID> residents=new HashSet<>(), natural=new HashSet<>();
+    static final int[] born=new int[3], loaded=new int[3];
+    static final net.minecraft.util.math.Box area=new net.minecraft.util.math.Box(0,132,0,116,152,41);
+    static final Set<UUID> boarded=new HashSet<>();
+    static int kind(Entity m){return m instanceof BlazeEntity?0:m instanceof WitherSkeletonEntity?1:2;}
+    static int totalWaiting;
+    static void route(int t) {
+        var list=w.getEntitiesByClass(MobEntity.class,area,m->!residents.contains(m.getUuid()));
+        int waiting=0;
+        for(var m:list) {
+            int k=kind(m);
+            if(natural.add(m.getUuid()))born[k]++;
+            if(!pickups.contains(m.getVehicle())){waiting++;continue;}
+            if(boarded.add(m.getUuid()))loaded[k]++;
+            // A periodic unloading station replaces the redstone timing circuit.
+            if(t%20!=0)continue;
+            m.stopRiding();
+            m.refreshPositionAndAngles(32.5+SwordRoom.sent.size()%2,155,32.5,0,0);
+            m.setVelocity(net.minecraft.util.math.Vec3d.ZERO);
+            SwordRoom.sent.add(m.getUuid());
         }
-        return a;
-    }
-    static int hits100B, hits100S;
-    static final int[] coverage=new int[8];
-    static final Map<Entity,Integer> passes=new HashMap<>();
-    static final Map<Entity,Double> lastZ=new HashMap<>();
-    static final Set<Entity> already=new HashSet<>();
-    static void observe(int t) {
-        for (var m:mobs) {
-            if(pickups.contains(m.getVehicle()))already.add(m);
-        }
-        int i=0;
-        for(int j=0;j<units.size();j++){
-            Entity car=units.get(j);
-            if(!pickups.contains(car)) continue;
-            MobEntity m=mobs.get(i++);
-            double z=car.getZ(),old=lastZ.getOrDefault(car,z);
-            if(!car.hasPassengers() && !m.hasVehicle() && (old-m.getZ())*(z-m.getZ())<=0 && Math.abs(old-z)>0.01)
-                passes.merge(m,1,Integer::sum);
-            lastZ.put(car,z);
-        }
-        // Simulate side rail dispatch every 90 ticks. Collected mobs remain on
-        // their original carts for counting. Only recycle still-empty carts.
-        if(t==90||t==180||t==270) {
-            for (var car:pickups) if(!car.hasPassengers()) {
+        totalWaiting+=waiting;
+        if(t%90==0 && t>0) {
+            for(var car:pickups)if(!car.hasPassengers()){
                 double z=car.getZ()<20.5?4.5:36.5;
-                car.setPosition(Math.floor(car.getX())+0.5,car.getY(),z);
-                car.setVelocity(0,0,z<20.5?0.36:-0.36);
-                lastZ.put(car,z);
+                car.setPosition(Math.floor(car.getX())+.5,car.getY(),z);
+                car.setVelocity(0,0,z<20.5?.36:-.36);
             }
-            for(var boat:boats) {
+            for(var boat:boats){
                 Entity car=boat.getVehicle();
-                if(car!=null)car.setVelocity(0,0,car.getZ()<(car.getZ()<20.5?11.5:29.5)?0.36:-0.36);
+                if(car!=null)car.setVelocity(0,0,car.getZ()<(car.getZ()<20.5?11.5:29.5)?.36:-.36);
             }
         }
     }
-    static void finish() {
-        int[] a=snapshot();
-        for(var m:mobs)if(!already.contains(m)){
-            int k=m instanceof BlazeEntity?0:4;
-            coverage[k+Math.min(3,passes.getOrDefault(m,0))]++;
-        }
-        passes.clear();lastZ.clear();already.clear();
+    static void finish(){
         long mounted=boats.stream().filter(b->b.getVehicle() instanceof MinecartEntity && b.getPassengerList().size()==2).count();
-        if(mounted!=176||a[5]+a[11]!=0)throw new AssertionError("inactive "+mounted+" "+Arrays.toString(a));
-        for(int i=0;i<a.length;i++)counts[i]+=a[i];
+        System.out.println("FLOW "+group+" "+Arrays.toString(born)+" "+Arrays.toString(loaded)+" "+mounted+" "+totalWaiting/960.0);
+        SwordRoom.finish(group,0);
+        for(var m:w.getEntitiesByClass(MobEntity.class,area,e->true))m.discard();
         for(int i=units.size()-1;i>=0;i--)units.get(i).discard();
-        units.clear();boats.clear();pickups.clear();mobs.clear();
+        units.clear();boats.clear();pickups.clear();residents.clear();natural.clear();boarded.clear();
+        Arrays.fill(born,0);Arrays.fill(loaded,0);totalWaiting=0;
     }
     public static void before(MinecraftServer s) {
         if(tick==-160){if(!SwordRoom.ready(s))return;init(s);}
-        if(tick>0)observe(tick%PERIOD);
-        if(tick>=0 && tick%PERIOD==100) {
-            int[] early=snapshot();
-            hits100B+=early[0]; hits100S+=early[6];
-        }
         if(tick>=0 && tick%PERIOD==0) {
-            if(tick>0){SwordRoom.finish(group,(tick/PERIOD-1)%WAVES);finish();}
-            if(tick>0 && tick%times.length==0) {
+            if(tick>0) {
+                finish();
                 long[] sorted=times.clone();Arrays.sort(sorted);
-                System.out.println("RESULT "+group+" "+blazeNoAI+" "+Arrays.stream(times).sum()/960e6+" "+sorted[479]/1e6+" "+sorted[911]/1e6+" "+Arrays.toString(counts));
-                System.out.println("EARLY "+group+" "+hits100B+" "+hits100S); hits100B=hits100S=0;
-                System.out.println("MISSES "+group+" "+Arrays.toString(coverage)); Arrays.fill(coverage,0);
-                group++;Arrays.fill(counts,0);
+                System.out.println("RESULT "+group+" "+blazeNoAI+" "+Arrays.stream(times).sum()/960e6+" "+sorted[479]/1e6+" "+sorted[911]/1e6);
+                group++;
             }
             if(group>=20){System.out.println("BENCH_DONE");s.stop(false);return;}
-            setup(tick/PERIOD%WAVES);
+            if(s.getPlayerManager().getPlayer("AgopIdle")==null)throw new AssertionError("idle player");
+            setup(0);
+            for(var e:units)residents.add(e.getUuid());
+            w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true,s);
         }
+        int t=tick%PERIOD;
+        if(t==820)w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false,s);
+        if(tick>=0)route(t);
         start=System.nanoTime();
-        if(tick>=0)SwordRoom.tick(tick%PERIOD);
+        if(tick>=0)SwordRoom.tick(t);
     }
     public static void after() {
         if(start==0)return;

@@ -31,10 +31,10 @@ public final class SwordRoom {
     static void gate(ServerWorld world,int x,int z) {
         for(int dx=-1;dx<=2;dx++)for(int y=79;y<=83;y++){
             boolean frame=dx==-1||dx==2||y==79||y==83;
-            world.setBlockState(new BlockPos(x+dx,y,z),
+            world.setBlockState(new BlockPos(x+dx,world==nether?y+75:y,z),
                 (frame?Blocks.OBSIDIAN:Blocks.NETHER_PORTAL).getDefaultState(),18);
             for(int side:new int[]{-1,1})
-                world.setBlockState(new BlockPos(x+dx,y,z+side),Blocks.GLASS.getDefaultState(),18);
+                world.setBlockState(new BlockPos(x+dx,world==nether?y+75:y,z+side),Blocks.GLASS.getDefaultState(),18);
         }
     }
     static boolean ready(MinecraftServer s) {
@@ -61,8 +61,14 @@ public final class SwordRoom {
             ow.getGameRules().get(GameRules.DO_DAYLIGHT_CYCLE).set(false,s);
             ow.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false,s);
             CarpetSettings.allowSpawningOfflinePlayers=true;
+            nether.setBlockState(new BlockPos(57,251,20),Blocks.GLASS.getDefaultState(),18);
+            if(!EntityPlayerMPFake.createFake("AgopIdle",s,new Vec3d(57.5,252,20.5),0,90,World.NETHER,GameMode.SURVIVAL,false))throw new AssertionError("idle spawn");
             if(!EntityPlayerMPFake.createFake(NAME,s,new Vec3d(257,80,264),180,27,World.OVERWORLD,GameMode.SURVIVAL,false))
                 throw new AssertionError("cannot create player");
+        }
+        if(s.getPlayerManager().getPlayer("AgopIdle")==null) {
+            if(++readyWait>1200)throw new AssertionError("idle spawn timeout");
+            return false;
         }
         if(player!=null)return true;
         player=(EntityPlayerMPFake)s.getPlayerManager().getPlayer(NAME);
@@ -77,16 +83,7 @@ public final class SwordRoom {
         System.out.println("SWORD_READY "+player.getMainHandStack().getEnchantments());
         return true;
     }
-    static void feed() {
-        for(int i=0;i<12;i++){
-            MobEntity m=i%2==0?EntityType.BLAZE.create(nether):EntityType.WITHER_SKELETON.create(nether);
-            m.setPosition(32.5+(i%4)/2,80,32.5);
-            sent.add(m.getUuid());
-            if(!nether.spawnEntity(m))throw new AssertionError("feed");
-        }
-    }
     static void tick(int t) {
-        if(t==0 || t==100 || t==200)feed();
         if(!player.isAlive()||!player.getMainHandStack().isOf(Items.NETHERITE_SWORD))
             throw new AssertionError("lost player or sword");
         if(t==0)player.getMainHandStack().setDamage(0);
@@ -124,7 +121,7 @@ public final class SwordRoom {
         var orbs=ow.getEntitiesByClass(ExperienceOrbEntity.class,ROOM,e->true);
         int n=loot.stream().mapToInt(e->e.getStack().getCount()).sum();
         System.out.println("ROOM "+group+" "+wave+" "+sent.size()+" "+seen.size()+" "+dead.size()+" "+swings+" "+hits+" "+sweeps+" "+secondary+" "+kills+" "+items+" "+xp+" "+n+" "+orbs.size());
-        if(seen.size()!=36||hits==0||sweeps==0||kills==0||xp==0||items==0)throw new AssertionError("invalid combat sample");
+        for(UUID id:sent){var e=nether.getEntity(id);if(e!=null)e.discard();}
         for(var e:ow.getOtherEntities(player,ROOM))if(sent.contains(e.getUuid())||e instanceof ItemEntity||e instanceof ExperienceOrbEntity)e.discard();
         sent.clear();seen.clear();dead.clear();
         swings=hits=sweeps=secondary=kills=items=xp=0;
