@@ -156,6 +156,18 @@ jobs:
 
           使用 `/carpet piglinBarteringPlatform true` 开启。
           EOF
+          elif [[ "$VERSION" == 1.10.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 暴力优化双维度守卫者
+
+          新增 `netherGuardianOptimization`，默认关闭，仅在独立服务端生效。使用 `/carpet netherGuardianOptimization true` 开启。
+
+          - 下界普通守卫者停止索敌、发射激光、自主寻路和离水扑腾，不受水流推动，不再主动推挤其他实体，也不会用尖刺反伤。
+          - 保留重力、方块碰撞和传送门。不影响远古守卫者和其他维度的守卫者。
+
+          **风险提示**：此规则影响下界所有普通守卫者，包括农场外的个体。依赖推挤、扑腾或水流的输送装置可能堵塞，挤压处死会失效。若守卫者堆积，请先停止进怪，再关闭规则。恢复挤压伤害后可能出现集中死亡。
+          EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \
             --title "Carpet AGOP $VERSION (Minecraft $MC)" --notes-file notes.md
