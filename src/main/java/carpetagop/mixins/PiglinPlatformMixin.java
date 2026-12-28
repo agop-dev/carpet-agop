@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Predicate;
 import java.util.Optional;
 
 @Mixin(PiglinEntity.class)
@@ -34,14 +34,31 @@ public abstract class PiglinPlatformMixin extends AbstractPiglinEntity {
         super(type, world);
     }
 
+    @Unique private ArrayList<PiglinEntity> carpetAgop$nearby;
+    @Unique private Predicate<PiglinEntity> carpetAgop$matches;
+    @Unique private Vec3d carpetAgop$center;
+    @Unique private Box carpetAgop$bounds;
+
     @Unique
     private boolean carpetAgop$inCluster() {
         if (!CarpetAgopSettings.piglinBarteringPlatform || !isAdult() || !isAlive()) return false;
-        List<PiglinEntity> nearby = new ArrayList<>(NEIGHBORS);
-        getWorld().collectEntitiesByType(EntityType.PIGLIN, Box.of(getPos(), 2.000002, 2.000002, 2.000002),
-                p -> p != (Object) this && p.isAlive() && p.isAdult() && squaredDistanceTo(p) <= 1.0,
-                nearby, NEIGHBORS);
-        return nearby.size() == NEIGHBORS;
+        if (carpetAgop$nearby == null) {
+            carpetAgop$nearby = new ArrayList<>(NEIGHBORS);
+            carpetAgop$matches = p -> p != (Object) this && p.isAlive() && p.isAdult() && squaredDistanceTo(p) <= 1.0;
+        }
+        // Only reuse the immutable query box. Membership must be checked every tick.
+        Vec3d center = getPos();
+        if (center != carpetAgop$center) {
+            carpetAgop$center = center;
+            carpetAgop$bounds = Box.of(center, 2.000002, 2.000002, 2.000002);
+        }
+        try {
+            getWorld().collectEntitiesByType(EntityType.PIGLIN, carpetAgop$bounds,
+                    carpetAgop$matches, carpetAgop$nearby, NEIGHBORS);
+            return carpetAgop$nearby.size() == NEIGHBORS;
+        } finally {
+            carpetAgop$nearby.clear();
+        }
     }
 
     @Unique

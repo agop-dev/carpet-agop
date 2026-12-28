@@ -11,17 +11,22 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
 public class CarpetAgopExtension implements CarpetExtension {
+    private static final Logger LOGGER = LoggerFactory.getLogger("carpet-agop");
+    private static final Map<String, Map<String, String>> LANGUAGES = new ConcurrentHashMap<>();
     private static final Gson GSON = new Gson();
     private static final Type TRANSLATION_TYPE = new TypeToken<Map<String, String>>() { }.getType();
 
     @Override
     public void onGameStarted() {
+        LithiumSupport.report();
         CarpetServer.settingsManager.parseSettingsClass(CarpetAgopSettings.class);
     }
 
@@ -35,23 +40,12 @@ public class CarpetAgopExtension implements CarpetExtension {
 
     @Override
     public Map<String, String> canHasTranslations(String lang) {
-        String languageCode = lang.toLowerCase(Locale.ROOT);
-        Map<String, String> translations = readLanguage(languageCode);
-        if ("zh_cn".equals(languageCode)) return translations;
+        String code = lang.toLowerCase(Locale.ROOT);
+        Map<String, String> chinese = LANGUAGES.computeIfAbsent("zh_cn", CarpetAgopExtension::readLanguage);
+        if ("zh_cn".equals(code)) return new HashMap<>(chinese);
 
-        // Carpet requires a description at registration, even before language selection.
-        Map<String, String> result = new HashMap<>(translations);
-        readLanguage("zh_cn").forEach((key, text) -> {
-            if (key.startsWith("carpet.rule.pseudoPeacefulOptimization.")
-                    || key.startsWith("carpet.rule.stationaryWither.")
-                    || key.startsWith("carpet.rule.wardenNoAI.")
-                    || key.startsWith("carpet.rule.piglinBarteringPlatform.")
-                    || key.startsWith("carpet.rule.netherGuardianOptimization.")
-                    || key.startsWith("carpet.rule.hopperPickupOptimization.")
-                    || key.startsWith("carpet.rule.itemEntityPhysicsOptimization.")) {
-                result.putIfAbsent(key, text);
-            }
-        });
+        Map<String, String> result = new HashMap<>(chinese);
+        result.putAll(LANGUAGES.computeIfAbsent(code, CarpetAgopExtension::readLanguage));
         return result;
     }
 
@@ -60,14 +54,17 @@ public class CarpetAgopExtension implements CarpetExtension {
 
         try (InputStream stream = CarpetAgopExtension.class.getResourceAsStream(path)) {
             if (stream == null) {
-                return Collections.emptyMap();
+                if ("zh_cn".equals(languageCode)) LOGGER.error("缺少中文语言文件 {}", path);
+                return Map.of();
             }
             try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
                 Map<String, String> translations = GSON.fromJson(reader, TRANSLATION_TYPE);
-                return translations == null ? Collections.emptyMap() : translations;
+                if (translations == null) throw new IllegalArgumentException("语言文件为空");
+                return Map.copyOf(translations);
             }
-        } catch (Exception exception) {
-            return Collections.emptyMap();
+        } catch (java.io.IOException | RuntimeException exception) {
+            LOGGER.error("无法读取语言文件 {}", path, exception);
+            return Map.of();
         }
     }
 }

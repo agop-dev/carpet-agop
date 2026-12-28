@@ -2,18 +2,21 @@ package carpetagop.transport;
 
 import java.util.List;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
+import carpetagop.LithiumSupport;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class TransportPlugin implements IMixinConfigPlugin {
-    // The section tracker and collision sweeper use private Lithium fields.
-    private final boolean supported = FabricLoader.getInstance().getModContainer("lithium")
-            .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
-            .filter("0.15.4+mc1.21.1"::equals).isPresent();
+    @Override
+    public boolean shouldApplyMixin(String target, String mixin) {
+        return switch (mixin.substring(mixin.lastIndexOf('.') + 1)) {
+            case "Phase", "Bounds", "Section", "View", "Probe", "Accept" -> LithiumSupport.HOPPER == null;
+            case "Fluid", "Space", "Move", "Window", "Change", "Sweep" -> LithiumSupport.PHYSICS == null;
+            default -> false;
+        };
+    }
 
-    @Override public boolean shouldApplyMixin(String target, String mixin) { return supported; }
     @Override public void onLoad(String pkg) {}
     @Override public String getRefMapperConfig() { return null; }
     @Override public void acceptTargets(Set<String> mine, Set<String> others) {}

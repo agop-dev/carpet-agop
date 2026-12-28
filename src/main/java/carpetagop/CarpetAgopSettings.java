@@ -27,7 +27,7 @@ public class CarpetAgopSettings {
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
     public static boolean pigsDontDrown = false;
 
-    @Rule(categories = {AGOP, OPTIMIZATION})
+    @Rule(categories = {AGOP, OPTIMIZATION}, validators = LithiumValidator.class)
     public static boolean pseudoPeacefulOptimization = false;
 
     @Rule(categories = {AGOP, FEATURE, SURVIVAL})
@@ -42,9 +42,9 @@ public class CarpetAgopSettings {
     @Rule(categories = {AGOP, OPTIMIZATION})
     public static boolean netherGuardianOptimization = false;
 
-    @Rule(categories = {AGOP, OPTIMIZATION})
+    @Rule(categories = {AGOP, OPTIMIZATION}, validators = LithiumValidator.class)
     public static boolean hopperPickupOptimization = false;
 
-    @Rule(categories = {AGOP, OPTIMIZATION})
+    @Rule(categories = {AGOP, OPTIMIZATION}, validators = LithiumValidator.class)
     public static boolean itemEntityPhysicsOptimization = false;
 }

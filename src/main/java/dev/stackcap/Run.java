@@ -24,7 +24,7 @@ public final class Run implements Iterator<Entity>, Consumer<WorldChunk> {
     public static final ThreadLocal<Run> ACTIVE = new ThreadLocal<>();
     public static final boolean TRACE = Boolean.getBoolean("stackcap.trace");
     private static final Logger LOGGER = LoggerFactory.getLogger("carpet-agop/StackCap");
-    private static final String REQUIRED_LITHIUM = "0.15.4+mc1.21.1";
+    private static final String REQUIRED_LITHIUM = carpetagop.LithiumSupport.REQUIRED;
     private static final String LITHIUM_VERSION = version("lithium");
     private static final String C2ME_VERSION = version("c2me");
     private static final boolean DISABLED = Boolean.getBoolean("stackcap.disable");
