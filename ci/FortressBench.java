@@ -108,8 +108,46 @@ public final class FortressBench {
         return a;
     }
     static int hits100B, hits100S;
+    static final int[] coverage=new int[8];
+    static final Map<Entity,Integer> passes=new HashMap<>();
+    static final Map<Entity,Double> lastZ=new HashMap<>();
+    static final Set<Entity> already=new HashSet<>();
+    static void observe(int t) {
+        for (var m:mobs) {
+            if(pickups.contains(m.getVehicle()))already.add(m);
+        }
+        int i=0;
+        for(int j=0;j<units.size();j++){
+            Entity car=units.get(j);
+            if(!pickups.contains(car)) continue;
+            MobEntity m=mobs.get(i++);
+            double z=car.getZ(),old=lastZ.getOrDefault(car,z);
+            if(!car.hasPassengers() && !m.hasVehicle() && (old-m.getZ())*(z-m.getZ())<=0 && Math.abs(old-z)>0.01)
+                passes.merge(m,1,Integer::sum);
+            lastZ.put(car,z);
+        }
+        // Simulate side rail dispatch every 90 ticks. Collected mobs remain on
+        // their original carts for counting. Only recycle still-empty carts.
+        if(t==90||t==180||t==270) {
+            for (var car:pickups) if(!car.hasPassengers()) {
+                double z=car.getZ()<20.5?4.5:36.5;
+                car.setPosition(Math.floor(car.getX())+0.5,car.getY(),z);
+                car.setVelocity(0,0,z<20.5?0.36:-0.36);
+                lastZ.put(car,z);
+            }
+            for(var boat:boats) {
+                Entity car=boat.getVehicle();
+                if(car!=null)car.setVelocity(0,0,car.getZ()<(car.getZ()<20.5?11.5:29.5)?0.36:-0.36);
+            }
+        }
+    }
     static void finish() {
         int[] a=snapshot();
+        for(var m:mobs)if(!already.contains(m)){
+            int k=m instanceof BlazeEntity?0:4;
+            coverage[k+Math.min(3,passes.getOrDefault(m,0))]++;
+        }
+        passes.clear();lastZ.clear();already.clear();
         long mounted=boats.stream().filter(b->b.getVehicle() instanceof MinecartEntity && b.getPassengerList().size()==2).count();
         if(mounted!=176||a[5]+a[11]!=0)throw new AssertionError("inactive "+mounted+" "+Arrays.toString(a));
         for(int i=0;i<a.length;i++)counts[i]+=a[i];
@@ -118,6 +156,7 @@ public final class FortressBench {
     }
     public static void before(MinecraftServer s) {
         if(tick==-160)init(s);
+        if(tick>0)observe(tick%PERIOD);
         if(tick>=0 && tick%PERIOD==100) {
             int[] early=snapshot();
             hits100B+=early[0]; hits100S+=early[6];
@@ -128,6 +167,7 @@ public final class FortressBench {
                 long[] sorted=times.clone();Arrays.sort(sorted);
                 System.out.println("RESULT "+group+" "+blazeNoAI+" "+Arrays.stream(times).sum()/960e6+" "+sorted[479]/1e6+" "+sorted[911]/1e6+" "+Arrays.toString(counts));
                 System.out.println("EARLY "+group+" "+hits100B+" "+hits100S); hits100B=hits100S=0;
+                System.out.println("MISSES "+group+" "+Arrays.toString(coverage)); Arrays.fill(coverage,0);
                 group++;Arrays.fill(counts,0);
             }
             if(group>=20){System.out.println("BENCH_DONE");s.stop(false);return;}
