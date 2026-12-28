@@ -54,6 +54,11 @@ jobs:
                   raise SystemExit('Invalid mod JAR')
               for entry in meta['mixins']:
                   z.getinfo(entry if isinstance(entry, str) else entry['config'])
+              if version == '1.12.0':
+                  z.getinfo('carpetagop/mixins/CartPassengerMixin.class')
+                  settings = z.read('carpetagop/CarpetAgopSettings.class')
+                  if b'minecartPassengerPhysics' not in settings or any(key in settings for key in (b'blazeNoAI', b'witherSkeletonNoAI')):
+                      raise SystemExit('Unexpected passenger rule configuration')
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print(f'version={version}\nminecraft={mc}\njar={jar.name}', file=output)
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -187,6 +192,21 @@ jobs:
           - 伪和平、漏斗和掉落物优化需要 Lithium `0.15.4+mc1.21.1`。缺少指定版本时会提示原因并拒绝开启。漏斗和掉落物优化分别检查所需接口。
           - 猪灵平台复用查询对象，保留逐刻判断和原有的十只门槛。
           - 修复非玩家生物扣减整叠三叉戟耐久的问题。受损单件会掉落，未提供持有者的整叠扣减会被跳过并记录一次警告。
+          EOF
+          elif [[ "$VERSION" == 1.12.0 ]]; then
+            cat >> notes.md <<'EOF'
+
+          ### 激进矿车乘客优化
+
+          新增 `minecartPassengerPhysics`，仅在独立服务端生效，默认关闭。
+
+          - 在下界，符合条件的烈焰人、凋零骷髅、骷髅和僵尸猪灵直接乘坐普通矿车或坐在车上的普通船里时，暂停常规更新，保留座位同步和方块接触检查。
+          - 减少车上普通船和指定怪物的小幅自主移动计算。未乘车的怪物不受影响。
+          - 可能改变乘车期间的攻击、受伤、碰撞和计时行为。建议先验证接怪、运输和卸客是否正常。
+
+          ```mcfunction
+          /carpet minecartPassengerPhysics true
+          ```
           EOF
           fi
           gh release create "$tag" "dist/$JAR" --target "$GITHUB_SHA" \

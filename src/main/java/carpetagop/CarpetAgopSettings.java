@@ -47,4 +47,7 @@ public class CarpetAgopSettings {
 
     @Rule(categories = {AGOP, OPTIMIZATION}, validators = LithiumValidator.class)
     public static boolean itemEntityPhysicsOptimization = false;
+
+    @Rule(categories = {AGOP, OPTIMIZATION})
+    public static boolean minecartPassengerPhysics = false;
 }

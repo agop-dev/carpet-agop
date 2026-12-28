@@ -54,5 +54,9 @@
   "carpet.rule.itemEntityPhysicsOptimization.name": "掉落物物理优化",
   "carpet.rule.itemEntityPhysicsOptimization.desc": "复用同一游戏刻内的水流向量和方块碰撞形状",
   "carpet.rule.itemEntityPhysicsOptimization.extra.0": "每个掉落物独立计算运动，保留物品数据和消失时间",
-  "carpet.rule.itemEntityPhysicsOptimization.extra.1": "仅在安装 Lithium 0.15.4+mc1.21.1 的独立服务端生效"
+  "carpet.rule.itemEntityPhysicsOptimization.extra.1": "仅在安装 Lithium 0.15.4+mc1.21.1 的独立服务端生效",
+  "carpet.rule.minecartPassengerPhysics.name": "激进矿车乘客优化",
+  "carpet.rule.minecartPassengerPhysics.desc": "暂停下界普通矿车及车上普通船中符合条件的烈焰人、凋零骷髅、骷髅和僵尸猪灵的常规更新",
+  "carpet.rule.minecartPassengerPhysics.extra.0": "保留乘客位置同步和方块接触检查，减少车上普通船和指定怪物的小幅自主移动计算",
+  "carpet.rule.minecartPassengerPhysics.extra.1": "乘车期间可能改变攻击、受伤、碰撞和计时行为，请先验证接怪和卸客装置"
 }

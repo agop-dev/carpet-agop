@@ -1,4 +1,4 @@
-# Carpet AGOP 1.11.1
+# Carpet AGOP 1.12.0
 
 适用于 Minecraft `1.21.1` 和 Carpet `1.4.147+v240613` 的 Carpet 扩展。
 
@@ -167,6 +167,18 @@
 /carpet itemEntityPhysicsOptimization true
 ```
 
+### `minecartPassengerPhysics`
+
+开启后，在下界乘坐普通矿车的烈焰人、凋零骷髅、骷髅和僵尸猪灵会在符合条件时暂停常规更新。坐在矿车所载普通船里的这些怪物也适用。乘客仍跟随载具移动并检查方块接触，下车后恢复常规更新。未乘车的怪物不受影响。
+
+规则还会跳过车上普通船和上述怪物的部分小幅自主移动计算。已命名、处于受伤动画中或带有状态效果的怪物不会暂停常规更新，但仍可能跳过这部分移动计算。玩家和载有玩家的船不参与优化。
+
+仅在独立服务端生效，默认关闭。乘车期间攻击、受伤、碰撞和部分计时行为可能发生变化。用于依赖怪物自主移动、挤压或精确卸客的装置前，请先验证接怪和运输是否正常。
+
+```mcfunction
+/carpet minecartPassengerPhysics true
+```
+
 ## 查看规则
 
 `/carpet` 输出底部的分类列表里有 `[AGOP]`，点击它或执行 `/carpet list agop` 可以列出本扩展的全部规则。
@@ -179,4 +191,4 @@
 .\gradlew.bat clean build
 ```
 
-构建产物位于 `build/libs/carpet-agop-1.11.1+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。
+构建产物位于 `build/libs/carpet-agop-1.12.0+mc1.21.1.jar`。安装时选用这个文件，跳过带有 `-sources` 后缀的源码包。

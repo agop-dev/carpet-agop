@@ -23,7 +23,8 @@
     "PiglinPlatformMixin",
     "GuardianAiMixin",
     "GuardianEntityMixin",
-    "GuardianWaterMixin"
+    "GuardianWaterMixin",
+    "CartPassengerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
